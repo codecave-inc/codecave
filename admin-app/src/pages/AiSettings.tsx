@@ -5,7 +5,7 @@ import { errorText } from "../lib/errorText";
 
 type Form = {
   enabled: boolean; provider: "requesty" | "anthropic" | "custom"; modelChat: string; modelFallback: string; modelGrading: string;
-  dailyFree: string; dailyPro: string; monthlyTokenCap: string; priceInPerM: string; priceOutPerM: string; maxOutputTokens: string;
+  dailyFree: string; dailyPro: string; monthlyTokenCap: string; priceInPerM: string; priceOutPerM: string; maxOutputTokens: string; certificatesEnabled: boolean;
 };
 
 const KEY_NAME = { requesty: "REQUESTY_API_KEY", anthropic: "ANTHROPIC_API_KEY", custom: "AI_API_KEY and AI_BASE_URL" } as const;
@@ -25,7 +25,7 @@ export default function AiSettings() {
       const s = data.settings;
       setF({ enabled: s.enabled, provider: s.provider, modelChat: s.modelChat, modelFallback: s.modelFallback, modelGrading: s.modelGrading,
         dailyFree: String(s.dailyFree), dailyPro: String(s.dailyPro), monthlyTokenCap: String(s.monthlyTokenCap),
-        priceInPerM: String(s.priceInPerM), priceOutPerM: String(s.priceOutPerM), maxOutputTokens: String(s.maxOutputTokens) });
+        priceInPerM: String(s.priceInPerM), priceOutPerM: String(s.priceOutPerM), maxOutputTokens: String(s.maxOutputTokens), certificatesEnabled: s.certificatesEnabled });
     }
   }, [data, f]);
 
@@ -40,7 +40,7 @@ export default function AiSettings() {
       await save({
         enabled: f.enabled, provider: f.provider, modelChat: f.modelChat, modelFallback: f.modelFallback, modelGrading: f.modelGrading,
         dailyFree: Number(f.dailyFree), dailyPro: Number(f.dailyPro), monthlyTokenCap: Number(f.monthlyTokenCap),
-        priceInPerM: Number(f.priceInPerM), priceOutPerM: Number(f.priceOutPerM), maxOutputTokens: Number(f.maxOutputTokens),
+        priceInPerM: Number(f.priceInPerM), priceOutPerM: Number(f.priceOutPerM), maxOutputTokens: Number(f.maxOutputTokens), certificatesEnabled: f.certificatesEnabled,
       });
       setMsg({ ok: true, text: "Saved. New messages use these settings straight away." });
     } catch (e) { setMsg({ ok: false, text: errorText(e) }); }
@@ -94,6 +94,7 @@ export default function AiSettings() {
         {row("Monthly token cap (0 = no cap)", input("monthlyTokenCap"), "Input + output tokens for the whole platform. Warns at 70% and 90%; at 100% Kody pauses.")}
         {row("Price per million input tokens (USD)", input("priceInPerM"), "Only used to fill the cost log. 0 for free models.")}
         {row("Price per million output tokens (USD)", input("priceOutPerM"))}
+        {row("Certificates", <label style={{ fontWeight: 400 }}><input type="checkbox" checked={f.certificatesEnabled} onChange={(e) => set("certificatesEnabled", e.target.checked)} /> Allow students to claim certificates (turn on only once grading uses a paid, reliable model)</label>)}
         {row("Max reply length (tokens)", input("maxOutputTokens"), "100 to 4000. Shorter is cheaper.")}
       </div>
 

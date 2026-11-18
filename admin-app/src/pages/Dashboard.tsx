@@ -11,9 +11,11 @@ import Settings from "./Settings";
 import Courses from "./Courses";
 import Comments from "./Comments";
 import AiSettings from "./AiSettings";
+import Assessments from "./Assessments";
 
 const NAV = [
   { key: "courses", label: "Academy courses", needs: "content" },
+  { key: "assessments", label: "Assessments", needs: "content" },
   { key: "comments", label: "Lesson comments", needs: "moderate" },
   { key: "submissions", label: "Submissions" },
   { key: "portfolio", label: "Portfolio" },
@@ -60,6 +62,7 @@ export default function Dashboard({ me }: { me: Me }) {
       <main className="content">
         {nav.length === 0 && <p>Your role doesn't have any admin screens yet.</p>}
         {tab === "courses" && me.canManageContent && <Courses canDelete={me.canManageSite} />}
+        {tab === "assessments" && me.canManageContent && <Assessments canManageSite={me.canManageSite} />}
         {tab === "comments" && me.canModerate && <Comments />}
         {tab === "submissions" && me.canManageSite && <Submissions counts={counts} />}
         {tab === "portfolio" && me.canManageSite && <Portfolio />}

@@ -4,11 +4,11 @@ import { api } from "@convex/_generated/api";
 import { errorText } from "../lib/errorText";
 
 type Form = {
-  enabled: boolean; provider: "requesty" | "anthropic" | "custom"; modelChat: string; modelFallback: string; modelGrading: string;
+  enabled: boolean; provider: "deepseek" | "requesty" | "anthropic" | "custom"; modelChat: string; modelFallback: string; modelGrading: string;
   dailyFree: string; dailyPro: string; monthlyTokenCap: string; priceInPerM: string; priceOutPerM: string; maxOutputTokens: string; certificatesEnabled: boolean;
 };
 
-const KEY_NAME = { requesty: "REQUESTY_API_KEY", anthropic: "ANTHROPIC_API_KEY", custom: "AI_API_KEY and AI_BASE_URL" } as const;
+const KEY_NAME = { deepseek: "DEEPSEEK_API_KEY", requesty: "REQUESTY_API_KEY", anthropic: "ANTHROPIC_API_KEY", custom: "AI_API_KEY and AI_BASE_URL" } as const;
 const fmt = (n: number) => n.toLocaleString();
 
 export default function AiSettings() {
@@ -80,13 +80,14 @@ export default function AiSettings() {
         {row("Provider", (
           <div className="settings-row__input">
             <select value={f.provider} onChange={(e) => set("provider", e.target.value as Form["provider"])}>
+              <option value="deepseek">DeepSeek API</option>
               <option value="requesty">Requesty (development and testing)</option>
               <option value="anthropic">Anthropic API (production)</option>
               <option value="custom">Other OpenAI-compatible</option>
             </select>
           </div>
         ), keyOk ? "A key is set in Convex for this provider." : `No key found yet. Add ${KEY_NAME[f.provider]} in the Convex dashboard.`)}
-        {row("Chat model ID", input("modelChat", "e.g. an ID copied from Requesty's model list"), "Requesty IDs look like provider/model (copy from their model list). Anthropic IDs look like claude-haiku-5-5. Paid models, including Claude, need credit.")}
+        {row("Chat model ID", input("modelChat", "e.g. deepseek-chat"), "DeepSeek IDs: deepseek-chat (recommended for Kody) or deepseek-reasoner. Requesty IDs look like provider/model. Anthropic IDs look like claude-haiku-5-5. Paid models need credit.")}
         {row("Fallback model ID (optional)", input("modelFallback"), "Used once if the chat model fails or is rate-limited.")}
         {row("Grading model ID", input("modelGrading"), "Used from Phase 5. Don't use a free model for certificates.")}
         {row("Daily messages per Free student", input("dailyFree"))}

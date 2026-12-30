@@ -75,8 +75,9 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-03T10:00:00Z"));
   process.env.REQUESTY_API_KEY = "rq-secret-key";
   process.env.ANTHROPIC_API_KEY = "ant-secret-key";
+  process.env.DEEPSEEK_API_KEY = "ds-secret-key";
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); delete process.env.REQUESTY_API_KEY; delete process.env.ANTHROPIC_API_KEY; });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); delete process.env.REQUESTY_API_KEY; delete process.env.ANTHROPIC_API_KEY; delete process.env.DEEPSEEK_API_KEY; });
 
 async function configure(owner: Awaited<ReturnType<typeof who>>, over: Record<string, unknown> = {}) {
   await owner.mutation(api.aiAdmin.saveSettings, {
@@ -129,6 +130,15 @@ describe("provider adapters", () => {
     expect(seen).toEqual(["Hel", "lo"]);
     expect(calls[0].url).toBe("https://router.requesty.ai/v1/chat/completions");
     expect(calls[0].headers.authorization).toBe("Bearer rq-secret-key");
+    expect(calls[0].body.messages[0]).toEqual({ role: "system", content: "s" });
+  });
+  test("OpenAI-compatible (DeepSeek): hits api.deepseek.com with the DeepSeek key", async () => {
+    fakeProvider(() => streamResponse(openai(["Hel", "lo"])));
+    const r = await streamChat({ provider: "deepseek", model: "deepseek-chat", system: "s", messages: [{ role: "user", content: "hi" }], maxTokens: 50, onDelta: () => undefined });
+    expect(r).toMatchObject({ text: "Hello", tokensIn: 1000, tokensOut: 200, estimated: false });
+    expect(calls[0].url).toBe("https://api.deepseek.com/chat/completions");
+    expect(calls[0].headers.authorization).toBe("Bearer ds-secret-key");
+    expect(calls[0].body).toMatchObject({ model: "deepseek-chat", stream: true, stream_options: { include_usage: true } });
     expect(calls[0].body.messages[0]).toEqual({ role: "system", content: "s" });
   });
   test("Anthropic Messages API: system prompt, x-api-key, usage from message_start/message_delta", async () => {
@@ -389,6 +399,25 @@ describe("owner-only AI settings", () => {
     expect((await owner.query(api.aiAdmin.getAiSettings, {})).settings).toMatchObject({ provider: "anthropic", modelChat: "claude-haiku-5-5" });
     // hidden from the public site
     expect(await t.query(api.content.getSetting, { key: "private.ai.modelChat" })).toBeNull();
+  });
+
+  test("DeepSeek is the default provider and answers Kody when DEEPSEEK_API_KEY is set", async () => {
+    const t = newTest();
+    const { owner, l1 } = await seed(t);
+    const got = await owner.query(api.aiAdmin.getAiSettings, {});
+    expect(got.settings).toMatchObject({ provider: "deepseek", modelChat: "deepseek-chat" });
+    expect(got.keys.deepseek).toBe(true);
+    fakeProvider(() => streamResponse(openai(["from deepseek"])));
+    const ada = await who(t, "ada@x.co");
+    await ada.mutation(api.kody.send, { lessonId: l1, kind: "free", text: "hi", positionSec: 5 });
+    await settle(t);
+    expect(calls[0].url).toBe("https://api.deepseek.com/chat/completions");
+    expect(calls[0].headers.authorization).toBe("Bearer ds-secret-key");
+    expect(calls[0].body.model).toBe("deepseek-chat");
+    const th = (await ada.query(api.kody.thread, { lessonId: l1 }))!;
+    expect(th.messages[1]).toMatchObject({ status: "done", content: "from deepseek" });
+    const msg = await t.run(async (ctx) => (await ctx.db.query("aiMessages").collect()).find((m) => m.role === "assistant")!);
+    expect(msg).toMatchObject({ provider: "deepseek", model: "deepseek-chat" });
   });
 
   test("switching the provider in settings changes where the next message goes (Requesty to Anthropic)", async () => {

@@ -11,6 +11,7 @@
 import type * as adminAuth from "../adminAuth.js";
 import type * as adminContent from "../adminContent.js";
 import type * as adminSubmissions from "../adminSubmissions.js";
+import type * as aiAdmin from "../aiAdmin.js";
 import type * as aiGateway from "../aiGateway.js";
 import type * as aiSettings from "../aiSettings.js";
 import type * as auth from "../auth.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   adminAuth: typeof adminAuth;
   adminContent: typeof adminContent;
   adminSubmissions: typeof adminSubmissions;
+  aiAdmin: typeof aiAdmin;
   aiGateway: typeof aiGateway;
   aiSettings: typeof aiSettings;
   auth: typeof auth;

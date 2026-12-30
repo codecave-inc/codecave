@@ -4,10 +4,10 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
  * Kody's non-secret settings. They live in siteSettings under `private.ai.*`
  * (hidden from the public site) and are edited on the owner-only "AI settings"
  * screen. API keys are NOT here: they live in Convex environment variables
- * (REQUESTY_API_KEY, ANTHROPIC_API_KEY, AI_API_KEY) and are never sent to a browser.
+ * (DEEPSEEK_API_KEY, REQUESTY_API_KEY, ANTHROPIC_API_KEY, AI_API_KEY) and are never sent to a browser.
  */
 
-export const PROVIDERS = ["requesty", "anthropic", "custom"] as const;
+export const PROVIDERS = ["deepseek", "requesty", "anthropic", "custom"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export type AiSettings = {
@@ -22,12 +22,13 @@ export type AiSettings = {
   priceInPerM: number; // USD per million input tokens (for the cost log), 0 = unknown
   priceOutPerM: number;
   maxOutputTokens: number;
+  certificatesEnabled: boolean; // Phase 5: whether students can claim certificates
 };
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   enabled: true,
-  provider: "requesty",
-  modelChat: "",
+  provider: "deepseek",
+  modelChat: "deepseek-chat",
   modelFallback: "",
   modelGrading: "",
   dailyFree: 10,
@@ -36,6 +37,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   priceInPerM: 0,
   priceOutPerM: 0,
   maxOutputTokens: 700,
+  certificatesEnabled: false,
 };
 
 const KEY = (name: keyof AiSettings) => `private.ai.${name}`;
@@ -67,6 +69,7 @@ export async function loadAiSettings(ctx: QueryCtx | MutationCtx): Promise<AiSet
     priceInPerM: num(m.get(KEY("priceInPerM")), d.priceInPerM),
     priceOutPerM: num(m.get(KEY("priceOutPerM")), d.priceOutPerM),
     maxOutputTokens: Math.max(100, Math.min(4000, Math.floor(num(m.get(KEY("maxOutputTokens")), d.maxOutputTokens)))),
+    certificatesEnabled: m.get(KEY("certificatesEnabled")) === "true",
   };
 }
 
@@ -101,11 +104,16 @@ export function keyConfigured(provider: Provider): boolean {
 }
 
 export function apiKeyFor(provider: Provider): string | undefined {
-  const k = provider === "requesty" ? process.env.REQUESTY_API_KEY : provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : process.env.AI_API_KEY;
+  const k =
+    provider === "deepseek" ? process.env.DEEPSEEK_API_KEY
+    : provider === "requesty" ? process.env.REQUESTY_API_KEY
+    : provider === "anthropic" ? process.env.ANTHROPIC_API_KEY
+    : process.env.AI_API_KEY;
   return k && k.trim() ? k.trim() : undefined;
 }
 
 export function baseUrlFor(provider: Provider): string | undefined {
+  if (provider === "deepseek") return "https://api.deepseek.com";
   if (provider === "requesty") return "https://router.requesty.ai/v1";
   if (provider === "anthropic") return "https://api.anthropic.com";
   return process.env.AI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;

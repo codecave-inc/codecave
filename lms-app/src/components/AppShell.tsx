@@ -55,6 +55,7 @@ export function AppShell() {
               )}
             </div>
             <NavLink to="/utility" className={navCls}>AI utility courses</NavLink>
+            <NavLink to="/certificates" className={navCls}>Certificates</NavLink>
           </nav>
           <div className="flex items-center gap-3">
             <ThemeSwitch className="hidden md:inline-flex" />

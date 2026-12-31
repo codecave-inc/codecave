@@ -3,9 +3,8 @@
  * so the rules about what may reach the model are easy to test.
  *
  * Kody NEVER receives: transcript after the playback position (+30 s),
- * assessment questions, rubrics or model answers (none exist in this phase and
- * this file has no way to accept them), other students' data, or staff-only
- * recording notes.
+ * assessment questions, rubrics or model answers, other students' data, or
+ * staff-only recording notes.
  */
 
 export const LOOKAHEAD_SEC = 30;

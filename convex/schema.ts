@@ -377,6 +377,111 @@ export default defineSchema({
     costUsd: v.number(),
   }).index("by_month", ["month"]),
 
+  // ---------------------------------------------------------------
+  // Lesson assessments, grading and certificates (Phase 5).
+  // Questions are written by staff (optionally with AI), approved,
+  // then answered by learners. Attempts are graded automatically for
+  // multiple choice, by AI for written answers, and by a person when
+  // flagged or when the question asks for human review.
+  // ---------------------------------------------------------------
+  assessmentQuestions: defineTable({
+    lessonId: v.id("lessons"),
+    courseId: v.id("courses"),
+    order: v.number(),
+    type: v.union(
+      v.literal("multiple_choice"),
+      v.literal("short_answer"),
+      v.literal("list"),
+      v.literal("paragraph"),
+      v.literal("link"),
+      v.literal("screenshot"),
+      v.literal("document")
+    ),
+    prompt: v.string(),
+    options: v.array(v.object({ id: v.string(), text: v.string() })),
+    correctOptionId: v.optional(v.string()),
+    rubric: v.string(), // private grading guide, never sent to learners
+    modelAnswer: v.string(), // shown to learners only after they pass
+    points: v.number(),
+    reviewMode: v.union(v.literal("ai"), v.literal("ai_then_admin"), v.literal("admin_only")),
+    status: v.union(v.literal("draft"), v.literal("approved")),
+    generatedByAi: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_lessonId_and_order", ["lessonId", "order"])
+    .index("by_lessonId_and_status", ["lessonId", "status"]),
+
+  assessmentAttempts: defineTable({
+    userId: v.id("users"),
+    lessonId: v.id("lessons"),
+    courseId: v.id("courses"),
+    number: v.number(), // 1, 2, 3… for this learner and lesson
+    status: v.union(v.literal("grading"), v.literal("pending_review"), v.literal("released")),
+    score: v.number(),
+    maxScore: v.number(),
+    pct: v.number(),
+    passed: v.boolean(),
+    reviewRequested: v.boolean(),
+    reviewNote: v.optional(v.string()),
+    submittedAt: v.number(),
+    updatedAt: v.number(),
+    releasedAt: v.optional(v.number()),
+  })
+    .index("by_userId_and_lessonId", ["userId", "lessonId"])
+    .index("by_userId_and_courseId", ["userId", "courseId"])
+    .index("by_status", ["status"]),
+
+  assessmentAnswers: defineTable({
+    attemptId: v.id("assessmentAttempts"),
+    questionId: v.id("assessmentQuestions"),
+    userId: v.id("users"),
+    lessonId: v.id("lessons"),
+    // Snapshot of the question at submission time, so later edits to the
+    // question don't change how this answer is graded or shown.
+    type: v.union(
+      v.literal("multiple_choice"),
+      v.literal("short_answer"),
+      v.literal("list"),
+      v.literal("paragraph"),
+      v.literal("link"),
+      v.literal("screenshot"),
+      v.literal("document")
+    ),
+    prompt: v.string(),
+    options: v.array(v.object({ id: v.string(), text: v.string() })),
+    points: v.number(),
+    rubric: v.string(),
+    modelAnswer: v.string(),
+    reviewMode: v.union(v.literal("ai"), v.literal("ai_then_admin"), v.literal("admin_only")),
+    optionId: v.optional(v.string()),
+    text: v.optional(v.string()),
+    url: v.optional(v.string()),
+    fileId: v.optional(v.id("_storage")),
+    fileName: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("graded"), v.literal("needs_review")),
+    score: v.optional(v.number()),
+    feedback: v.optional(v.string()),
+    gradedBy: v.optional(v.string()), // "Auto", "AI", or the staff member's name/email
+    confidence: v.optional(v.number()),
+    flags: v.array(v.string()),
+  }).index("by_attemptId", ["attemptId"]),
+
+  certificates: defineTable({
+    userId: v.id("users"),
+    courseId: v.id("courses"),
+    displayName: v.string(),
+    courseTitle: v.string(),
+    issuedAt: v.number(),
+    code: v.string(), // public verification code
+    status: v.union(v.literal("active"), v.literal("revoked")),
+    revokedReason: v.optional(v.string()),
+    revokedAt: v.optional(v.number()),
+  })
+    .index("by_userId_and_courseId", ["userId", "courseId"])
+    .index("by_userId", ["userId"])
+    .index("by_code", ["code"]),
+
   adminProfiles: defineTable({
     userId: v.id("users"), // Convex Auth's users table
     role: staffRole,

@@ -6,6 +6,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { friendlyError } from "../lib/errors";
 import { formatDuration, plural } from "../lib/format";
 import { Alert, Spinner } from "../components/ui";
+import { CertificateCard } from "../components/CertificateCard";
 import { NotFoundBody } from "./Placeholders";
 
 type Lesson = { _id: string; number: number; title: string; summary: string; durationSec: number; isFreePreview: boolean; status: "published" | "draft" | "coming_soon" };
@@ -107,6 +108,7 @@ export default function CoursePage() {
               <span aria-hidden="true" className="text-primary">→</span>
             </Link>
           )}
+          <CertificateCard courseId={course._id} />
           <h2 className="mt-10 text-xl">What's inside</h2>
           <div className="mt-4 space-y-5">
             {course.modules.map((m) => (

@@ -41,6 +41,19 @@ const MINIMAL_DOCS: Record<string, Record<string, unknown>> = {
     objectives: [], keyConcepts: [], notesMd: "", promptCards: [], taskMd: "", pitfalls: [], chapters: [], tools: [],
     studentOutput: "", evidenceMd: "", assetsNote: "", resources: [], recordingFlow: [],
   },
+  assessmentQuestions: {
+    lessonId: "PLACEHOLDER_LESSON", courseId: "PLACEHOLDER", order: 1, type: "multiple_choice", prompt: "q", options: [],
+    rubric: "r", modelAnswer: "", points: 20, reviewMode: "ai", status: "draft", generatedByAi: false, createdAt: 0, updatedAt: 0,
+  },
+  assessmentAttempts: {
+    userId: "PLACEHOLDER_USER", lessonId: "PLACEHOLDER_LESSON", courseId: "PLACEHOLDER", number: 1, status: "pending_review",
+    score: 0, maxScore: 0, pct: 0, passed: false, reviewRequested: false, submittedAt: 0, updatedAt: 0,
+  },
+  assessmentAnswers: {
+    attemptId: "PLACEHOLDER_ATTEMPT", questionId: "PLACEHOLDER_QUESTION", userId: "PLACEHOLDER_USER", lessonId: "PLACEHOLDER_LESSON",
+    type: "short_answer", prompt: "q", options: [], points: 20, rubric: "r", modelAnswer: "", reviewMode: "ai", status: "graded", flags: [],
+  },
+  certificates: { userId: "PLACEHOLDER_USER", courseId: "PLACEHOLDER", displayName: "Ada", courseTitle: "C", issuedAt: 0, code: "CC-TEST", status: "active" },
   comments: { lessonId: "PLACEHOLDER_LESSON", userId: "PLACEHOLDER_USER", body: "b", status: "reported", createdAt: 0 },
 };
 
@@ -89,6 +102,8 @@ describe("admin functions — who can call them", () => {
         if (withRefs.courseId === "PLACEHOLDER") withRefs.courseId = ids.courses;
         if (withRefs.lessonId === "PLACEHOLDER_LESSON") withRefs.lessonId = ids.lessons;
         if (withRefs.userId === "PLACEHOLDER_USER") withRefs.userId = studentId;
+        if (withRefs.attemptId === "PLACEHOLDER_ATTEMPT") withRefs.attemptId = ids.assessmentAttempts;
+        if (withRefs.questionId === "PLACEHOLDER_QUESTION") withRefs.questionId = ids.assessmentQuestions;
         const id = await (ctx.db as any).insert(table, withRefs);
         await ctx.db.delete(id); // well-formed id of the right table, pointing at nothing
         return id as string;
@@ -97,7 +112,7 @@ describe("admin functions — who can call them", () => {
     ids.users = studentId as string;
 
     const AUTH_ERROR = /Not signed in|doesn't have admin access|role doesn't allow/;
-    const files = import.meta.glob(["../convex/admin*.ts", "../convex/staff.ts", "../convex/courseAdmin.ts", "../convex/commentAdmin.ts", "../convex/aiAdmin.ts"], { eager: true }) as Record<string, Record<string, any>>;
+    const files = import.meta.glob(["../convex/admin*.ts", "../convex/staff.ts", "../convex/courseAdmin.ts", "../convex/commentAdmin.ts", "../convex/aiAdmin.ts", "../convex/assessmentAdmin.ts"], { eager: true }) as Record<string, Record<string, any>>;
     let checked = 0;
     for (const [file, mod] of Object.entries(files)) {
       for (const [name, fn] of Object.entries(mod)) {

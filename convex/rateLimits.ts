@@ -23,6 +23,7 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   commentPerUser: { kind: "token bucket", rate: 12, period: HOUR, capacity: 6 },
   kodyPerUser: { kind: "token bucket", rate: 30, period: HOUR, capacity: 6 },
   notePerUser: { kind: "token bucket", rate: 120, period: HOUR, capacity: 30 },
+  assessmentSubmitPerUser: { kind: "token bucket", rate: 12, period: HOUR, capacity: 4 },
 });
 
 /** Call from every public form mutation, with the cleaned email. */

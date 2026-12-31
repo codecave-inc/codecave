@@ -11,6 +11,7 @@ import { VideoPlayer } from "../components/VideoPlayer";
 import type { PlayerHandle } from "../components/VideoPlayer";
 import { KodyChat } from "../components/lesson/KodyChat";
 import { CommentsPanel } from "../components/lesson/CommentsPanel";
+import { AssessmentPanel } from "../components/lesson/AssessmentPanel";
 import { LessonTab } from "../components/lesson/LessonTab";
 import { NotesPanel } from "../components/lesson/NotesPanel";
 import { NotFoundBody } from "./Placeholders";
@@ -145,7 +146,7 @@ export default function LessonPage() {
               <div className="space-y-4">
                 {c.studentOutput && <div><h3 className="text-base">What you'll make</h3><Prose text={c.studentOutput} className="mt-2" /></div>}
                 {c.evidenceMd && <div><h3 className="text-base">What to submit</h3><Prose text={c.evidenceMd} className="mt-2" /></div>}
-                <Alert kind="info">Questions and submissions open in an upcoming update. Your progress on this video is already being saved.</Alert>
+                <AssessmentPanel lessonId={id} />
               </div>
             )}
           </div>

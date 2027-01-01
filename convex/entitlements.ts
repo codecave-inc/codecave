@@ -10,15 +10,17 @@ export type Access =
   | { ok: false; reason: "signed_out" | "pro_required" | "not_available" };
 
 /**
- * Does this person have Pro? Phase 6 (subscriptions) replaces the body of
- * this one function; every protected query already goes through it.
- * Until then nobody is Pro, except when the owner flips the setting
- * `private.openAccess` to "true" in Settings (so all published lessons can
- * be tried before payments go live).
+ * Does this person have Pro? A subscription is active until its materialised
+ * status changes (a scheduled mutation expires it at currentPeriodEnd), so
+ * queries never need to read the wall clock. The owner can still flip
+ * `private.openAccess` to "true" in Settings to let every published lesson
+ * be tried while testing payments.
  */
-export async function hasPro(ctx: Ctx, _userId: Id<"users">): Promise<boolean> {
+export async function hasPro(ctx: Ctx, userId: Id<"users">): Promise<boolean> {
   const flag = await ctx.db.query("siteSettings").withIndex("by_key", (q) => q.eq("key", "private.openAccess")).first();
-  return flag?.value === "true";
+  if (flag?.value === "true") return true;
+  const sub = await ctx.db.query("subscriptions").withIndex("by_userId", (q) => q.eq("userId", userId)).first();
+  return sub?.status === "active";
 }
 
 /**

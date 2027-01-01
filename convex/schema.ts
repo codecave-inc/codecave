@@ -482,6 +482,47 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_code", ["code"]),
 
+  // ---------------------------------------------------------------
+  // Pro subscriptions (Phase 6). A checkout creates a pending payment;
+  // Flutterwave verification (return page or webhook) fulfils it once,
+  // extending the subscription by the plan's days. Access is checked
+  // from the materialised subscription status.
+  // ---------------------------------------------------------------
+  payments: defineTable({
+    userId: v.id("users"),
+    planId: v.union(v.literal("monthly"), v.literal("yearly")),
+    planLabel: v.string(),
+    amount: v.number(), // major currency units, snapshotted at checkout
+    currency: v.string(),
+    days: v.number(), // how many days of Pro this payment grants
+    txRef: v.string(), // our unique reference sent to Flutterwave
+    status: v.union(v.literal("pending"), v.literal("successful"), v.literal("failed")),
+    checkoutUrl: v.optional(v.string()),
+    failureReason: v.optional(v.string()),
+    providerTransactionId: v.optional(v.string()),
+    providerStatus: v.optional(v.string()),
+    paidAmount: v.optional(v.number()),
+    paidCurrency: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    paidAt: v.optional(v.number()),
+    fulfilledAt: v.optional(v.number()),
+    subscriptionEndsAt: v.optional(v.number()),
+  })
+    .index("by_txRef", ["txRef"])
+    .index("by_userId_and_createdAt", ["userId", "createdAt"])
+    .index("by_createdAt", ["createdAt"]),
+
+  subscriptions: defineTable({
+    userId: v.id("users"),
+    planId: v.union(v.literal("monthly"), v.literal("yearly")),
+    status: v.union(v.literal("active"), v.literal("expired"), v.literal("revoked")),
+    currentPeriodEnd: v.number(),
+    startedAt: v.number(),
+    lastPaymentId: v.optional(v.id("payments")),
+    updatedAt: v.number(),
+  }).index("by_userId", ["userId"]),
+
   adminProfiles: defineTable({
     userId: v.id("users"), // Convex Auth's users table
     role: staffRole,

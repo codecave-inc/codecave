@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getStaffProfile } from "./permissions";
+import { hasPro } from "./entitlements";
 import { cleanText } from "./validation";
 import { validateSignupAnswers } from "./studentSignup";
 
@@ -22,6 +23,7 @@ export const me = query({
       .withIndex("by_userId", (q) => q.eq("userId", userId))
       .first();
     const staff = await getStaffProfile(ctx, userId);
+    const sub = await ctx.db.query("subscriptions").withIndex("by_userId", (q) => q.eq("userId", userId)).first();
     return {
       email: user.email ?? null,
       name: user.name ?? null,
@@ -32,6 +34,8 @@ export const me = query({
       // Academy. Pure staff accounts (no learner profile) are exempt.
       needsProfileCompletion: profile ? profile.signupCompletedAt === undefined : staff === null,
       staffRole: staff?.role ?? null,
+      isPro: await hasPro(ctx, userId),
+      proUntil: sub && sub.status === "active" ? sub.currentPeriodEnd : null,
     };
   },
 });

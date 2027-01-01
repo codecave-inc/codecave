@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -78,7 +79,11 @@ export function KodyChat({ lessonId, currentTime }: Props) {
         {err && <Alert>{err}</Alert>}
         {!status.available && <Alert kind="info">{status.reason === "limited" ? "Kody is temporarily limited right now. Your notes and the lesson are still here." : "Kody is resting right now. Please check back soon."}</Alert>}
         {status.available && status.remaining === 0 && (
-          <Alert kind="info">{status.pro ? "You've used all your Kody messages for today. They reset tomorrow." : "You've used your free Kody messages for today. They reset tomorrow, or upgrade to Pro for more."}</Alert>
+          <Alert kind="info">
+            {status.pro ? "You've used all your Kody messages for today. They reset tomorrow." : "You've used your free Kody messages for today. They reset tomorrow, or "}
+            {!status.pro && <Link to="/billing" className="link">upgrade to Pro for more</Link>}
+            {!status.pro && "."}
+          </Alert>
         )}
 
         {stuck ? (

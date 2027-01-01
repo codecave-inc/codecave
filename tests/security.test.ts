@@ -55,6 +55,8 @@ const MINIMAL_DOCS: Record<string, Record<string, unknown>> = {
   },
   certificates: { userId: "PLACEHOLDER_USER", courseId: "PLACEHOLDER", displayName: "Ada", courseTitle: "C", issuedAt: 0, code: "CC-TEST", status: "active" },
   comments: { lessonId: "PLACEHOLDER_LESSON", userId: "PLACEHOLDER_USER", body: "b", status: "reported", createdAt: 0 },
+  payments: { userId: "PLACEHOLDER_USER", planId: "monthly", planLabel: "Pro Monthly", amount: 5000, currency: "NGN", days: 30, txRef: "CC-TEST", status: "pending", createdAt: 0, updatedAt: 0 },
+  subscriptions: { userId: "PLACEHOLDER_USER", planId: "monthly", status: "active", currentPeriodEnd: 0, startedAt: 0, updatedAt: 0 },
 };
 
 /** Builds a value that satisfies an exported Convex validator (JSON form). */
@@ -112,7 +114,7 @@ describe("admin functions — who can call them", () => {
     ids.users = studentId as string;
 
     const AUTH_ERROR = /Not signed in|doesn't have admin access|role doesn't allow/;
-    const files = import.meta.glob(["../convex/admin*.ts", "../convex/staff.ts", "../convex/courseAdmin.ts", "../convex/commentAdmin.ts", "../convex/aiAdmin.ts", "../convex/assessmentAdmin.ts"], { eager: true }) as Record<string, Record<string, any>>;
+    const files = import.meta.glob(["../convex/admin*.ts", "../convex/staff.ts", "../convex/courseAdmin.ts", "../convex/commentAdmin.ts", "../convex/aiAdmin.ts", "../convex/assessmentAdmin.ts", "../convex/billingAdmin.ts"], { eager: true }) as Record<string, Record<string, any>>;
     let checked = 0;
     for (const [file, mod] of Object.entries(files)) {
       for (const [name, fn] of Object.entries(mod)) {

@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { Guards } from "./components/Guards";
 import CoursePage from "./pages/CoursePage";
+import { Billing, BillingReturn } from "./pages/Billing";
 import { CertificateView, MyCertificates } from "./pages/Certificates";
 import LessonPage from "./pages/LessonPage";
 import SetupGuide from "./pages/SetupGuide";
@@ -35,6 +36,8 @@ export default function App() {
           <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
           <Route path="/certificates" element={<MyCertificates />} />
           <Route path="/certificates/:code" element={<CertificateView />} />
+          <Route path="/billing" element={<Billing />} />
+          <Route path="/billing/return" element={<BillingReturn />} />
         </Route>
       </Route>
 

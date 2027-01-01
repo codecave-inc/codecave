@@ -104,7 +104,9 @@ export default function LessonPage() {
         {header}
         <section className="mt-6 rounded-md border border-primary/30 bg-primary/10 p-6">
           <h2 className="text-lg">This lesson is part of Pro</h2>
-          <p className="mt-2 text-ink-2">The first lesson of every professional course is free. Upgrade to Pro to unlock the rest. Pro plans open very soon.</p>
+          <p className="mt-2 text-ink-2">
+            The first lesson of every professional course is free. <Link to="/billing" className="link">See Pro plans</Link> to unlock the rest.
+          </p>
           {lesson.summary && <p className="mt-4 text-sm">{lesson.summary}</p>}
           {lesson.objectives.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{lesson.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul>}
         </section>

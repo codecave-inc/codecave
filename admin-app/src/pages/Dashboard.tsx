@@ -12,6 +12,7 @@ import Courses from "./Courses";
 import Comments from "./Comments";
 import AiSettings from "./AiSettings";
 import Assessments from "./Assessments";
+import Billing from "./Billing";
 
 const NAV = [
   { key: "courses", label: "Academy courses", needs: "content" },
@@ -24,6 +25,7 @@ const NAV = [
   { key: "pricing", label: "Pricing tiers" },
   { key: "settings", label: "Settings" },
   { key: "ai", label: "AI settings (Kody)", needs: "owner" },
+  { key: "billing", label: "Billing (Pro)", needs: "owner" },
 ] as { key: string; label: string; needs?: "content" | "moderate" | "owner" }[];
 
 type Tab = string;
@@ -71,6 +73,7 @@ export default function Dashboard({ me }: { me: Me }) {
         {tab === "pricing" && me.canManageSite && <Pricing />}
         {tab === "settings" && me.canManageSite && <Settings />}
         {tab === "ai" && me.canManageTeam && <AiSettings />}
+        {tab === "billing" && me.canManageTeam && <Billing />}
       </main>
     </div>
   );
